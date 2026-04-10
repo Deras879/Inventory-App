@@ -1,22 +1,40 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import React from "react";
-import { IconSymbol } from "./ui/icon-symbol";
+import { deleteToken, useToken } from "@/hooks/auht";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { router, useRouter } from "expo-router";
+import { router } from "expo-router";
+import React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type Props = {};
 
 const AppHeader = (props: Props) => {
-  const router = useRouter();
+  const token = useToken();
+
+  const handleLogout = async () => {
+    await deleteToken();
+    router.replace("/");
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Inventory App</Text>
       <Pressable
         onPress={() => {
-          router.push("/login");
+          if (token) {
+            handleLogout();
+          } else {
+            router.push("/login");
+          }
         }}
       >
-        <MaterialIcons name="login" size={50} color="#000000"></MaterialIcons>
+        {token ? (
+          <MaterialIcons
+            name="logout"
+            size={50}
+            color="#000000"
+          ></MaterialIcons>
+        ) : (
+          <MaterialIcons name="login" size={50} color="#000000"></MaterialIcons>
+        )}
       </Pressable>
     </View>
   );

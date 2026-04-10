@@ -1,14 +1,18 @@
+import apiClient from "@/api/apiClient";
+import { saveToken } from "@/hooks/auht";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useRouter } from "expo-router";
+import React from "react";
 import {
   ImageBackground,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from "react-native";
-import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
 type Props = {};
 
@@ -17,21 +21,34 @@ const Login = (props: Props) => {
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
 
-  const handleLogin = () => {
+  const router = useRouter();
+
+  const handleLogin = async () => {
     if (!username || !password) {
       alert("Please fill in all the fields");
       return;
     }
-    console.log("username", username);
-    console.log("password", password);
+    try {
+      const response = await apiClient("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email: username, password }),
+      });
+      if (response) {
+        await saveToken(response.token);
+
+        router.push("/(tabs)");
+      }
+    } catch (error) {
+      alert("error during login: " + (error?.message || "Unknown error"));
+    }
   };
 
   return (
-    <ImageBackground
-      source={require("@/assets/images/main-background.png")}
-      style={{ flex: 1 }}
-    >
-      <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#b6b6b682" }}>
+      <ImageBackground
+        source={require("@/assets/images/main-background.png")}
+        style={{ flex: 1 }}
+      >
         <View style={styles.container}>
           <Text style={styles.text}>Welcome to the inventory App</Text>
           <Text style={styles.text2}>
@@ -42,6 +59,7 @@ const Login = (props: Props) => {
         <View style={{ flex: 1, alignItems: "center", marginTop: 50 }}>
           <TextInput
             placeholder="Username"
+            placeholderTextColor="#9e9e9e"
             style={{
               width: "80%",
               height: 45,
@@ -50,6 +68,7 @@ const Login = (props: Props) => {
               borderWidth: 2,
               borderRadius: 5,
               paddingHorizontal: 10,
+              color: "#000000",
             }}
             value={username}
             onChangeText={setUsername}
@@ -70,8 +89,9 @@ const Login = (props: Props) => {
           >
             <TextInput
               placeholder="Password"
+              placeholderTextColor="#9e9e9e"
               secureTextEntry={!showPassword}
-              style={{ flex: 1 }}
+              style={{ flex: 1, color: "#000000" }}
               value={password}
               onChangeText={setPassword}
             />
@@ -90,9 +110,42 @@ const Login = (props: Props) => {
               Login
             </Text>
           </View>
+          <View
+            style={{
+              alignItems: "center",
+              marginTop: 10,
+
+              padding: 8,
+              borderRadius: 5,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                marginTop: 30,
+              }}
+            >
+              <Text style={{ color: "#000000", fontSize: 20 }}>
+                Don't have an account yet?{" "}
+              </Text>
+              <TouchableOpacity onPress={() => router.push("/signup")}>
+                <Text
+                  style={{
+                    color: "#0356d3",
+                    fontSize: 20,
+                    fontWeight: "bold",
+                    textDecorationLine: "underline",
+                  }}
+                >
+                  Sign up
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
-      </SafeAreaView>
-    </ImageBackground>
+      </ImageBackground>
+    </SafeAreaView>
   );
 };
 

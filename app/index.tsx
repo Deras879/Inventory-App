@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
-import React from "react";
 import AppHeader from "@/components/app-header";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Image } from "expo-image";
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type Props = {};
 
